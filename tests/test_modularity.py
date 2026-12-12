@@ -19,6 +19,7 @@ def run(source: str) -> str:
         capture_output=True,
         text=True,
         timeout=120,
+        check=False,
     )
     assert result.returncode == 0, f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     return result.stdout.strip()
@@ -211,5 +212,24 @@ finally:
 print("ok")
 """
         )
+        == "ok"
+    )
+
+
+def test_dpop_is_independent_and_uses_existing_jose_and_error_stack():
+    assert (
+        run("""
+import sys
+import namoid
+assert "namoid.dpop" not in sys.modules
+from namoid.dpop import NamoIDDpopError, authenticate_dpop_request
+from namoid import NamoIDError
+assert issubclass(NamoIDDpopError, NamoIDError)
+assert "joserfc" in sys.modules
+assert "jwt" not in sys.modules
+for name in ["namoid._client", "namoid.hosted_auth", "namoid.mcp", "httpx", "fastmcp"]:
+    assert name not in sys.modules, name
+print("ok")
+""")
         == "ok"
     )

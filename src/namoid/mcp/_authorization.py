@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
@@ -585,6 +586,11 @@ class _TokenVerifier:
         # from the same issuer carrying the same `iss`.
         if claims.get("token_use") != "access":
             raise NamoIDMcpTokenError("token is not an access token")
+
+        # This entry point receives only a token, with no request proof. It must
+        # not silently accept sender-constrained grants as ordinary Bearer tokens.
+        if "cnf" in claims:
+            raise NamoIDMcpTokenError("sender-constrained tokens require request proof validation")
 
         return caller_from_claims(claims, resource=self._resource)
 

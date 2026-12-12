@@ -1,6 +1,6 @@
 """namoid: Python SDK for NamoID, enterprise identity for India (OAuth 2.1 / OIDC).
 
-Two independent surfaces. Take either, both, or neither — nothing is loaded
+Independent surfaces. Take what you need — nothing is loaded
 until you name it.
 
 **Hosted Auth** — redirect users to a branded NamoID sign-in page and exchange
@@ -12,7 +12,11 @@ Needs only the base install.
 audience-bound tokens for it. In :mod:`namoid.mcp` (extra: ``mcp``) with a
 FastMCP adapter in :mod:`namoid.mcp.fastmcp` (extra: ``fastmcp``).
 
-The two never import each other. Importing this package does not import either
+**Request proofs** — unreleased native API helpers in :mod:`namoid.dpop`, using
+the existing JOSE stack and the shared error hierarchy. No HTTP client or MCP
+framework is imported by that module.
+
+The surfaces never import each other. Importing this package does not import either
 one: the names below resolve on first use (PEP 562), so an MCP-only server never
 loads the Hosted Auth client, and a Hosted Auth app never loads the MCP code or
 needs its extra installed.
@@ -23,7 +27,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
-__version__ = "0.2.0"
+__version__ = "0.3.0.dev0"
 __homepage__ = "https://namoid.in"
 
 # Public name -> the module that defines it. Resolved on first attribute access
@@ -60,13 +64,13 @@ __all__ = [
     "TokenValidation",
     "__homepage__",
     "__version__",
+    "build_authorization_url",
     "build_configured_hosted_auth_url",
     "build_hosted_auth_url",
-    "build_authorization_url",
     "build_logout_url",
+    "create_hosted_auth_transaction",
     "create_oidc_transaction",
     "validate_id_token",
-    "create_hosted_auth_transaction",
 ]
 
 
@@ -96,13 +100,13 @@ if TYPE_CHECKING:
     from namoid.hosted_auth import (
         build_configured_hosted_auth_url as build_configured_hosted_auth_url,
     )
+    from namoid.hosted_auth import build_hosted_auth_url as build_hosted_auth_url
+    from namoid.hosted_auth import (
+        create_hosted_auth_transaction as create_hosted_auth_transaction,
+    )
     from namoid.oidc import OIDCDiscovery as OIDCDiscovery
     from namoid.oidc import OIDCTransaction as OIDCTransaction
     from namoid.oidc import build_authorization_url as build_authorization_url
     from namoid.oidc import build_logout_url as build_logout_url
     from namoid.oidc import create_oidc_transaction as create_oidc_transaction
     from namoid.oidc import validate_id_token as validate_id_token
-    from namoid.hosted_auth import build_hosted_auth_url as build_hosted_auth_url
-    from namoid.hosted_auth import (
-        create_hosted_auth_transaction as create_hosted_auth_transaction,
-    )

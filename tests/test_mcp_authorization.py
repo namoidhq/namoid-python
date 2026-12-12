@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("joserfc", reason="requires the mcp extra")
 
-from namoid.mcp import (  # noqa: E402 - guarded by importorskip above
+from namoid.mcp import (
     NamoIDMcpConfigurationError,
     NamoIDMcpTokenError,
     create_namoid_mcp_auth,
@@ -99,9 +99,7 @@ def test_rejects_unusable_configuration_before_any_network_call(options, message
 
 async def test_accepts_an_audience_bound_access_token(authorization_server):
     auth = build(authorization_server)
-    token = authorization_server.mint(
-        audience=RESOURCE, scope="customers:read invoices:read"
-    )
+    token = authorization_server.mint(audience=RESOURCE, scope="customers:read invoices:read")
 
     caller = await auth.verify_access_token(token)
 
@@ -251,3 +249,18 @@ def test_insufficient_scope_payload_carries_what_a_host_needs(authorization_serv
     assert 'error="insufficient_scope"' in payload["www_authenticate"]
     assert 'scope="refunds:create"' in payload["www_authenticate"]
     assert auth.metadata_url in payload["www_authenticate"]
+
+
+@pytest.mark.parametrize("confirmation", [{"jkt": "sender-key"}, {}, None])
+async def test_bearer_only_verifier_rejects_sender_constrained_tokens(
+    authorization_server, confirmation
+):
+    from joserfc import jwt
+
+    auth = build(authorization_server)
+    key = authorization_server.keys["test-key-1"]
+    original = authorization_server.mint(audience=RESOURCE)
+    decoded = jwt.decode(original, key, algorithms=["RS256"])
+    token = jwt.encode(decoded.header, {**decoded.claims, "cnf": confirmation}, key)
+    with pytest.raises(NamoIDMcpTokenError, match="request proof"):
+        await auth.verify_access_token(token)

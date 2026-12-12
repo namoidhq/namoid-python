@@ -58,7 +58,7 @@ jobs:
       - name: Core, Hosted Auth, and modularity tests
         run: >-
           python -m pytest tests/test_mcp_authorization.py tests/test_hosted_auth.py
-          tests/test_modularity.py -q
+          tests/test_modularity.py tests/test_dpop.py -q
 
       - name: Assert fastmcp is absent
         run: |

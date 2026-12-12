@@ -264,3 +264,15 @@ python -m venv .venv && .venv/bin/pip install -e ".[fastmcp]" pytest pytest-asyn
 ## License
 
 [MIT](https://github.com/namoidhq/namoid-python/blob/main/LICENSE) © PolyMindsLabs Pvt. Ltd.
+
+## Native API DPoP helpers — unreleased
+
+`namoid.dpop` composes your mandatory API access-JWT verifier with ES256 request
+proof validation and atomic shared replay protection. It is an independent module
+that imports neither Hosted Auth nor MCP. It uses the SDK's existing JOSE stack and
+shared `NamoIDError` hierarchy. See [integration, scope and migration](docs/dpop.md).
+
+This addition is not part of the existing PyPI release. Build from this checkout
+for integration assessment; production qualification and a separate release review
+remain required. Android source lives in `namoidhq/namoid-android`; web handoff
+helpers live in `namoidhq/namoid-js/packages/native-web`.
