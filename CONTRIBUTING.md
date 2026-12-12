@@ -26,7 +26,7 @@ small team.
 ## Local development
 
 The package uses a [Hatch](https://hatch.pypa.io)/`hatchling` build backend and
-targets Python 3.9+:
+targets Python 3.10+:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -51,3 +51,10 @@ By contributing, you agree that your contributions will be licensed under the
 
 Reach us at `hello@namoid.in` or see the docs at
 [docs.namoid.in](https://docs.namoid.in).
+
+## Unreleased native request-proof module
+
+Run `python -m pytest tests/ -q` including `test_dpop.py` and fresh-process modularity
+checks. Keep proof validation independent from Hosted Auth/MCP. Use the existing
+JOSE dependency and shared errors; never add a second standalone SDK distribution.
+Build and inspect the wheel before a release. Migration does not publish to PyPI.
